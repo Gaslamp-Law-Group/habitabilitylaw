@@ -1,3 +1,4 @@
+import {resources} from './resources.mjs';
 // Zero-dependency static build. Usage: node build.mjs [--preview]
 // --preview makes the quiz skip sending (for previews with no form backend).
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
@@ -21,12 +22,10 @@ const fill = (s) => s.replaceAll('{phone}', site.phoneDisplay).replaceAll('{firm
 const other = (lang) => (lang === 'en' ? 'es' : 'en');
 // file path inside dist for a page
 const file = (lang, slug) => (lang === 'es' ? 'es/' : '') + (slug || 'index') + '.html';
-// relative link between two pages (works on any host, including previews)
-const rel = (fromLang, toLang, slug) => {
-  const name = (slug || 'index') + '.html';
-  if (fromLang === toLang) return name;
-  return toLang === 'es' ? 'es/' + name : '../' + name;
-};
+const rel = (_, lang, slug) => '/' + (lang==='es'?'es/':'') + slug;
+const resource = {en:resources('en'), es:resources('es')};
+copyFileSync(join(root,'jonathan-rashtian.webp'),join(out,'jonathan-rashtian.webp'));
+const resourceCSS=readFileSync(join(root,'resources.css'),'utf8');
 const canonical = (lang, slug) => site.domain + '/' + (lang === 'es' ? 'es/' : '') + (slug || '');
 
 // Hidden lead fields filled from the landing URL: UTMs plus Google (gclid, gbraid, wbraid), Microsoft and Meta click IDs.
@@ -103,7 +102,7 @@ function navigation(lang, slug) {
     group(es ? 'Vivienda y derechos' : 'Repairs & rights', [...issues.slice(4), ...landers.filter(it => it.key === 'citation')].map(pageLink)),
     group(es ? 'Recursos' : 'Resources', [
       link('', es ? 'Inicio' : 'Home'), pageLink(landers.find(it => it.key === 'tenant')),
-      link(c.privacy.slug, c.footer.privacy)
+      resource[lang].links, link(c.privacy.slug, c.footer.privacy)
     ])
   ].join('');
   const nav = label => `<nav class="site-links" aria-label="${label}">${groups}</nav>`;
@@ -114,7 +113,7 @@ function navigation(lang, slug) {
 }
 
 const urls = new Set();
-function shell(lang, { slug, title, desc, body, altSlug, bar = true, lander = false }) {
+function shell(lang, { slug, title, desc, body, altSlug, bar = true, lander = false, area='California', person=false, parent=null }) {
   const url = canonical(lang, slug);
   const alternate = canonical(other(lang), altSlug);
   urls.add(url);
@@ -124,7 +123,7 @@ function shell(lang, { slug, title, desc, body, altSlug, bar = true, lander = fa
     '@context': 'https://schema.org',
     '@graph': [
       { '@type': 'LegalService', '@id': firm, name: site.firm, telephone: site.phoneTel,
-        address: site.address, areaServed: 'California' },
+        address: site.address, url:site.domain+'/', areaServed: area==='California'?area:[area,'California'] },
       { '@type': 'WebSite', '@id': website, name: 'Habitability Law', alternateName: 'HabitabilityLaw.com',
         url: site.domain + '/', publisher: { '@id': firm }, inLanguage: ['en', 'es'] },
       { '@type': 'WebPage', '@id': url + '#page', url, name: title, description: desc,
@@ -132,8 +131,19 @@ function shell(lang, { slug, title, desc, body, altSlug, bar = true, lander = fa
     ]
   };
   const c = copy[lang];
+  const graph=schema['@graph'];
+  const plain=s=>s.replace(/<[^>]*>/g,'').replaceAll('&amp;','&');
+  if(person) graph.push({'@type':'Person','@id':site.domain+'/attorney/jonathan-rashtian#person',name:'Jonathan Matthew Rashtian',jobTitle:'Attorney',worksFor:{'@id':firm},image:site.domain+'/jonathan-rashtian.webp',sameAs:['https://apps.calbar.ca.gov/attorney/Licensee/Detail/346119']});
+  if(slug){
+    const crumbs=[[lang==='es'?'Inicio':'Home',canonical(lang,'')]];
+    if(parent) crumbs.push(['Los Angeles',canonical(lang,'los-angeles')]);
+    crumbs.push([plain(title),url]);
+    graph.push({'@type':'BreadcrumbList',itemListElement:crumbs.map(([name,item],i)=>({'@type':'ListItem',position:i+1,name,item}))});
+  }
+  const questions=[...body.matchAll(/<details><summary>(.*?)<[/]summary><p>(.*?)<[/]p><[/]details>/g)].map(([,q,r])=>({'@type':'Question',name:plain(q),acceptedAnswer:{'@type':'Answer',text:plain(r)}}));
+  if(questions.length)graph.push({'@type':'FAQPage',mainEntity:questions});
   const f = c.footer;
-  const nav = lander ? null : navigation(lang, slug);
+  const nav = navigation(lang, slug);
   const logo = (background) => `<img src="/logo-on-${background}.svg" width="1786" height="180" alt="HabitabilityLaw.com — ${c.brandSub}">`;
   return `<!DOCTYPE html>
 <html lang="${c.htmlLang}">
@@ -153,14 +163,14 @@ ${desc ? `<meta name="description" content="${desc}">` : ''}
 <!-- TRACKING: set site.gtmId in content.mjs to load Google Tag Manager. The page pushes quiz_start, quiz_step, lead_submit and phone_click to dataLayer. -->
 <script>window.dataLayer=window.dataLayer||[];window.dataLayer.push({page_lang:'${lang}',page_name:'${slug || 'home'}'});</script>
 ${gtmHead}
-<style>${css}${nav ? navStyles : ''}</style>
+<style>${css}${resourceCSS}${nav ? navStyles : ''}</style>
 </head>
 <body>
 ${gtmBody}
 <header class="top"><div class="wrap">
   ${lander ? `<span class="brand">${logo('blue')}</span>` : `<a class="brand" href="${rel(lang, lang, '')}">${logo('blue')}</a>`}
   <div class="top-actions">
-    ${nav?.menu || ''}
+    ${lander?'':nav.menu}
     <a class="lang" href="${rel(lang, other(lang), altSlug)}" lang="${other(lang)}">${c.otherLang}</a>
     <a class="phone" href="tel:${site.phoneTel}" data-loc="header"><span>${c.callLabel}</span>${site.phoneDisplay}</a>
   </div>
@@ -178,16 +188,16 @@ ${bar ? `<div class="bar"><a class="btn ghost" href="tel:${site.phoneTel}" data-
 ${nav ? `<script>
 const menu = document.querySelector('.site-menu');
 document.addEventListener('click', event => {
-  if (!menu.contains(event.target)) menu.open = false;
+  if (menu && !menu.contains(event.target)) menu.open = false;
 });
 document.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && menu.open) {
+  if (event.key === 'Escape' && menu?.open) {
     menu.open = false;
     menu.querySelector('summary').focus();
   }
 });
-menu.addEventListener('focusout', event => {
-  if (event.relatedTarget && !menu.contains(event.relatedTarget)) menu.open = false;
+menu?.addEventListener('focusout', event => {
+  if (event.relatedTarget && menu && !menu.contains(event.relatedTarget)) menu.open = false;
 });
 </script>` : ''}
 <script>${js}</script>
@@ -195,9 +205,9 @@ menu.addEventListener('focusout', event => {
 </html>`;
 }
 
-function sharedSections(lang) {
+function sharedSections(lang, compact=false) {
   const c = copy[lang];
-  return `
+  const blocks=`
 <section class="sec sec-white"><div class="wrap split">
   <div><h2>${c.recoverTitle}</h2><p class="lede">${c.recoverLede}</p></div>
   <ul class="plain">${c.recover.map(([a, b]) => `<li><b>${a}</b>${b}</li>`).join('')}</ul>
@@ -218,6 +228,7 @@ function sharedSections(lang) {
   <h2>${c.closeTitle}</h2>
   <div class="row"><a class="btn dark" href="#quiz">${c.cta}</a><span class="tel">${c.orCall} <a href="tel:${site.phoneTel}" data-loc="close">${site.phoneDisplay}</a></span></div>
 </div></section>`;
+  return compact?blocks.slice(blocks.indexOf('<section class="close">')):blocks;
 }
 
 function hero(lang, h1, sub, issueKey, pageName, kicker) {
@@ -250,10 +261,14 @@ for (const lang of ['en', 'es']) {
 <section class="sec"><div class="wrap">
   <h2>${c.issuesTitle}</h2>
   <ul class="issues" style="margin-top:1.75rem">${issues.map((it) => `<li><a href="${rel(lang, lang, it.slug[lang])}"><strong>${c.issueNames[it.key][0]}</strong><span>${c.issueNames[it.key][1]}</span></a></li>`).join('')}</ul>
-</div></section>` + sharedSections(lang),
+</div></section>` + resource[lang].library + sharedSections(lang),
   }));
 
-  // ad landing pages: no links out except language, phone and privacy
+  for (const entry of resource[lang].pages) {
+    const intake=`<section class="sec"><div class="wrap intake"><h2>${c.closeTitle}</h2>${quiz(lang,null,entry.slug)}</div></section>`;
+    write(file(lang,entry.slug), shell(lang,{...entry,body:entry.body+intake}));
+  }
+  // Keep the ad header focused, with organic links below the fold.
   for (const it of [...issues, ...landers]) {
     const p = c.pages[it.key];
     const preselect = issues.includes(it) ? it.key : null;
@@ -267,7 +282,7 @@ for (const lang of ['en', 'es']) {
 <section class="sec"><div class="wrap split">
   <h2>${p.guide[0]}</h2>
   <div>${p.guide.slice(1).map(text => `<p class="lede">${text}</p>`).join('')}</div>
-</div></section>` + sharedSections(lang),
+</div></section>` + resource[lang].more(it.key) + sharedSections(lang,true),
     }));
   }
 
