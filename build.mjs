@@ -86,9 +86,37 @@ function quiz(lang, issueKey, pageName) {
 <script type="application/json" id="quiz-i18n">${JSON.stringify(i18n)}</script>`;
 }
 
+const navStyles = readFileSync(join(root, 'navigation.css'), 'utf8');
+
+function navigation(lang, slug) {
+  const c = copy[lang];
+  const es = lang === 'es';
+  const labels = {
+    tenant: es ? 'Abogado de inquilinos' : 'Tenant lawyer',
+    citation: es ? 'Violaciones de código' : 'Code violations',
+  };
+  const link = (path, name) => `<a href="${rel(lang, lang, path)}"${slug === path ? ' aria-current="page"' : ''}>${name}</a>`;
+  const pageLink = it => link(it.slug[lang], labels[it.key] || c.issueNames[it.key][0]);
+  const group = (title, links) => `<div><strong>${title}</strong>${links.join('')}</div>`;
+  const groups = [
+    group(es ? 'Moho y plagas' : 'Mold & pests', issues.slice(0, 4).map(pageLink)),
+    group(es ? 'Vivienda y derechos' : 'Repairs & rights', [...issues.slice(4), ...landers.filter(it => it.key === 'citation')].map(pageLink)),
+    group(es ? 'Recursos' : 'Resources', [
+      link('', es ? 'Inicio' : 'Home'), pageLink(landers.find(it => it.key === 'tenant')),
+      link(c.privacy.slug, c.footer.privacy)
+    ])
+  ].join('');
+  const nav = label => `<nav class="site-links" aria-label="${label}">${groups}</nav>`;
+  return {
+    menu: `<details class="site-menu"><summary>${es ? 'Menú' : 'Menu'}</summary>${nav(es ? 'Principal' : 'Main')}</details>`,
+    footer: nav(es ? 'Pie de página' : 'Footer')
+  };
+}
+
 function shell(lang, { slug, title, desc, body, altSlug, bar = true, lander = false, noindex = false }) {
   const c = copy[lang];
   const f = c.footer;
+  const nav = lander ? null : navigation(lang, slug);
   const logo = (background) => `<img src="/logo-on-${background}.svg" width="1786" height="180" alt="HabitabilityLaw.com — ${c.brandSub}">`;
   return `<!DOCTYPE html>
 <html lang="${c.htmlLang}">
@@ -106,13 +134,14 @@ ${noindex ? '<meta name="robots" content="noindex,follow">' : ''}
 <!-- TRACKING: set site.gtmId in content.mjs to load Google Tag Manager. The page pushes quiz_start, quiz_step, lead_submit and phone_click to dataLayer. -->
 <script>window.dataLayer=window.dataLayer||[];window.dataLayer.push({page_lang:'${lang}',page_name:'${slug || 'home'}'});</script>
 ${gtmHead}
-<style>${css}</style>
+<style>${css}${nav ? navStyles : ''}</style>
 </head>
 <body>
 ${gtmBody}
 <header class="top"><div class="wrap">
   ${lander ? `<span class="brand">${logo('blue')}</span>` : `<a class="brand" href="${rel(lang, lang, '')}">${logo('blue')}</a>`}
   <div class="top-actions">
+    ${nav?.menu || ''}
     <a class="lang" href="${rel(lang, other(lang), altSlug)}" lang="${other(lang)}">${c.otherLang}</a>
     <a class="phone" href="tel:${site.phoneTel}" data-loc="header"><span>${c.callLabel}</span>${site.phoneDisplay}</a>
   </div>
@@ -120,12 +149,28 @@ ${gtmBody}
 <main>${body}</main>
 <footer><div class="wrap">
   <div class="footer-brand">${logo('white')}</div>
+  ${nav?.footer || ''}
   <p class="firm">${f.ad} ${fill(f.who)}</p>
   <p>${f.fee}</p>
   <p>${f.legal}</p>
-  <p><a href="${rel(lang, lang, c.privacy.slug)}">${f.privacy}</a></p>
+  ${nav ? '' : `<p><a href="${rel(lang, lang, c.privacy.slug)}">${f.privacy}</a></p>`}
 </div></footer>
 ${bar ? `<div class="bar"><a class="btn ghost" href="tel:${site.phoneTel}" data-loc="bar">${c.callLabel}</a><a class="btn" href="#quiz">${c.cta}</a></div>` : ''}
+${nav ? `<script>
+const menu = document.querySelector('.site-menu');
+document.addEventListener('click', event => {
+  if (!menu.contains(event.target)) menu.open = false;
+});
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && menu.open) {
+    menu.open = false;
+    menu.querySelector('summary').focus();
+  }
+});
+menu.addEventListener('focusout', event => {
+  if (event.relatedTarget && !menu.contains(event.relatedTarget)) menu.open = false;
+});
+</script>` : ''}
 <script>${js}</script>
 </body>
 </html>`;
