@@ -1,6 +1,6 @@
 // Zero-dependency static build. Usage: node build.mjs [--preview]
 // --preview makes the quiz skip sending (for previews with no form backend).
-import { mkdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
+import { copyFileSync, mkdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { site, issues, landers, copy } from './content.mjs';
@@ -11,6 +11,10 @@ const css = readFileSync(join(root, 'src/styles.css'), 'utf8');
 const js = readFileSync(join(root, 'src/quiz.js'), 'utf8');
 const out = join(root, 'dist');
 rmSync(out, { recursive: true, force: true });
+mkdirSync(out, { recursive: true });
+for (const logo of ['logo-on-blue.svg', 'logo-on-white.svg']) {
+  copyFileSync(join(root, 'src', logo), join(out, logo));
+}
 
 const fill = (s) => s.replaceAll('{phone}', site.phoneDisplay).replaceAll('{firm}', site.firm)
   .replaceAll('{attorney}', site.attorney).replaceAll('{address}', site.address);
@@ -85,6 +89,7 @@ function quiz(lang, issueKey, pageName) {
 function shell(lang, { slug, title, desc, body, altSlug, bar = true, lander = false, noindex = false }) {
   const c = copy[lang];
   const f = c.footer;
+  const logo = (background) => `<img src="/logo-on-${background}.svg" width="1786" height="180" alt="HabitabilityLaw.com — ${c.brandSub}">`;
   return `<!DOCTYPE html>
 <html lang="${c.htmlLang}">
 <head>
@@ -106,7 +111,7 @@ ${gtmHead}
 <body>
 ${gtmBody}
 <header class="top"><div class="wrap">
-  ${lander ? `<span class="brand">Habitability Law<small>${c.brandSub}</small></span>` : `<a class="brand" href="${rel(lang, lang, '')}">Habitability Law<small>${c.brandSub}</small></a>`}
+  ${lander ? `<span class="brand">${logo('blue')}</span>` : `<a class="brand" href="${rel(lang, lang, '')}">${logo('blue')}</a>`}
   <div class="top-actions">
     <a class="lang" href="${rel(lang, other(lang), altSlug)}" lang="${other(lang)}">${c.otherLang}</a>
     <a class="phone" href="tel:${site.phoneTel}" data-loc="header"><span>${c.callLabel}</span>${site.phoneDisplay}</a>
@@ -114,6 +119,7 @@ ${gtmBody}
 </div></header>
 <main>${body}</main>
 <footer><div class="wrap">
+  <div class="footer-brand">${logo('white')}</div>
   <p class="firm">${f.ad} ${fill(f.who)}</p>
   <p>${f.fee}</p>
   <p>${f.legal}</p>
