@@ -1,3 +1,4 @@
+import {review,paths} from './review.mjs';
 import {resources} from './resources.mjs';
 // Zero-dependency static build. Usage: node build.mjs [--preview]
 // --preview makes the quiz skip sending (for previews with no form backend).
@@ -17,6 +18,15 @@ for (const logo of ['logo-on-blue.svg', 'logo-on-white.svg']) {
   copyFileSync(join(root, 'src', logo), join(out, logo));
 }
 
+for (const asset of ['conditions.webp','hl-gold.webp','glg-red.webp']) copyFileSync(join(root,asset), join(out,asset));
+if(process.env.NETLIFY==='true'){
+  const functions=join(root,'netlify','functions');
+  mkdirSync(functions,{recursive:true});
+  copyFileSync(join(root,'meta-submit.mjs'),join(functions,'meta-submit.mjs'));
+}
+const pixel=process.env.HL_META_PIXEL_ID||'';
+const tracker=readFileSync(join(root,'measurement.js'),'utf8').replace('__HL_DATASET__',/^\d{8,22}$/.test(pixel)?pixel:'');
+const extraCSS=readFileSync(join(root,'review.css'),'utf8');
 const fill = (s) => s.replaceAll('{phone}', site.phoneDisplay).replaceAll('{firm}', site.firm)
   .replaceAll('{attorney}', site.attorney).replaceAll('{address}', site.address);
 const other = (lang) => (lang === 'en' ? 'es' : 'en');
@@ -53,6 +63,7 @@ function quiz(lang, issueKey, pageName) {
   <input type="hidden" name="form-name" value="case-review">
   <input type="hidden" name="lang" value="${lang}">
   <input type="hidden" name="page" value="${pageName}">
+  ${['hl_opt','hl_id','hl_ua','hl_fbp','hl_fbc'].map(name=>`<input type="hidden" name="${name}" value="">`).join('')}
   <input type="hidden" name="lead_score" value="">
   ${TRACK_FIELDS.map((k) => `<input type="hidden" name="${k}" value="" data-track>`).join('')}
   <p class="hp"><label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
@@ -286,6 +297,11 @@ for (const lang of ['en', 'es']) {
     }));
   }
 
+  const paidJS=js.replace("d.querySelector('h3').focus();","window.dispatchEvent(new Event('hl:complete')); d.querySelector('h3').focus();")
+    .replace("if (focus) {","if (focus) { form.scrollIntoView({block:'start',behavior:'instant'});")
+    .replace("setTimeout(function () { show(i + 1, true); }, 160);","var current=i; setTimeout(function () { if(current===i) show(current + 1,true); }, 160);")
+    .replace("e.preventDefault();","e.preventDefault(); if(i!==steps.length-1 || form.querySelector('[type=submit]').disabled) return;")
+  write(paths[lang]+'.html',review({lang,css,js:paidJS,quiz,fill,extraCSS,tracker}));
   // privacy
   const pv = c.privacy;
   write(file(lang, pv.slug), shell(lang, {
@@ -293,7 +309,7 @@ for (const lang of ['en', 'es']) {
     title: (lang === 'es' ? 'Política de privacidad' : 'Privacy Policy') + ' | Habitability Law',
     desc: lang === 'es' ? 'Conozca cómo Gaslamp Law Group utiliza los datos de su consulta, con quién los comparte y cómo solicitar su eliminación.' :
       'Read how Gaslamp Law Group uses information from tenant case reviews, who receives it and how to request deletion or opt out of texts.',
-    body: `<div class="wrap doc"><h1>${pv.title}</h1>${pv.body.map(([h, t]) => `<h2>${h}</h2><p>${fill(t)}</p>`).join('')}</div>`,
+    body: `<div class="wrap doc"><h1>${pv.title}</h1>${lang==='en'?'<h2>Optional Meta measurement</h2><p>On our dedicated review pages, you may opt in before submitting. If you do, we use the Meta Pixel and Conversions API to report a completed request, the page address, time, random event ID, browser information and advertising identifiers. Meta may receive your IP address through the browser and associate the event with your account. Measurement cookies can last up to 90 days. Leave the box unchecked to decline. We honor Global Privacy Control for this feature. Your choice does not affect your review.</p>':'<h2>Medición opcional de Meta</h2><p>En las páginas de evaluación puede elegir la medición antes de enviar. Con su permiso usamos el píxel de Meta y la API de conversiones para informar el envío, la dirección de la página, hora, identificador aleatorio del evento, datos del navegador e identificadores publicitarios. Meta puede recibir su dirección IP del navegador y asociar el evento a su cuenta. Las cookies de medición pueden durar hasta 90 días. Deje la casilla sin marcar para rechazar. Respetamos Global Privacy Control para esta función. Su elección no afecta la evaluación.</p>'}${pv.body.map(([h, t]) => `<h2>${h}</h2><p>${fill(t)}</p>`).join('')}</div>`,
   }));
 }
 write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
