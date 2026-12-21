@@ -15,7 +15,7 @@
 | Retaliation | /retaliation | /es/represalias |
 
 Do not send ads to the homepage. It links out to the other pages; the landing pages do not.
-`/tenant-lawyer` and its Spanish twin are marked noindex because they repeat the homepage. Ads still run to them.
+The tenant lawyer pages include guidance on preparing for an intake call. Both languages are included in the organic sitemap.
 
 ## Tracking template (account level)
 

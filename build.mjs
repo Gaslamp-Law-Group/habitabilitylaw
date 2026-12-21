@@ -113,7 +113,24 @@ function navigation(lang, slug) {
   };
 }
 
-function shell(lang, { slug, title, desc, body, altSlug, bar = true, lander = false, noindex = false }) {
+const urls = new Set();
+function shell(lang, { slug, title, desc, body, altSlug, bar = true, lander = false }) {
+  const url = canonical(lang, slug);
+  const alternate = canonical(other(lang), altSlug);
+  urls.add(url);
+  const firm = site.domain + '/#firm';
+  const website = site.domain + '/#website';
+  const schema = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      { '@type': 'LegalService', '@id': firm, name: site.firm, telephone: site.phoneTel,
+        address: site.address, areaServed: 'California' },
+      { '@type': 'WebSite', '@id': website, name: 'Habitability Law', alternateName: 'HabitabilityLaw.com',
+        url: site.domain + '/', publisher: { '@id': firm }, inLanguage: ['en', 'es'] },
+      { '@type': 'WebPage', '@id': url + '#page', url, name: title, description: desc,
+        inLanguage: lang, isPartOf: { '@id': website }, publisher: { '@id': firm } }
+    ]
+  };
   const c = copy[lang];
   const f = c.footer;
   const nav = lander ? null : navigation(lang, slug);
@@ -125,9 +142,11 @@ function shell(lang, { slug, title, desc, body, altSlug, bar = true, lander = fa
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${title}</title>
 ${desc ? `<meta name="description" content="${desc}">` : ''}
-${noindex ? '<meta name="robots" content="noindex,follow">' : ''}
-<link rel="canonical" href="${canonical(lang, slug)}">
-<link rel="alternate" hreflang="${other(lang)}" href="${canonical(other(lang), altSlug)}">
+<link rel="canonical" href="${url}">
+<link rel="alternate" hreflang="${lang}" href="${url}">
+<link rel="alternate" hreflang="${other(lang)}" href="${alternate}">
+<link rel="alternate" hreflang="x-default" href="${lang === 'en' ? url : alternate}">
+<script type="application/ld+json">${JSON.stringify(schema).replaceAll('<', '\\u003c')}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
@@ -239,11 +258,15 @@ for (const lang of ['en', 'es']) {
     const p = c.pages[it.key];
     const preselect = issues.includes(it) ? it.key : null;
     write(file(lang, it.slug[lang]), shell(lang, {
-      slug: it.slug[lang], altSlug: it.slug[other(lang)], title: p.title, desc: p.desc || p.sub, lander: true, noindex: !!it.noindex,
+      slug: it.slug[lang], altSlug: it.slug[other(lang)], title: p.title, desc: p.desc || p.sub, lander: true,
       body: hero(lang, p.h1, p.sub, preselect, it.key, p.kicker) + `
 <section class="sec"><div class="wrap split">
   <h2>${c.signsTitle}</h2>
   <div><ul class="plain">${p.signs.map((s) => `<li>${s}</li>`).join('')}</ul><p class="law">${p.law}</p></div>
+</div></section>
+<section class="sec"><div class="wrap split">
+  <h2>${p.guide[0]}</h2>
+  <div>${p.guide.slice(1).map(text => `<p class="lede">${text}</p>`).join('')}</div>
 </div></section>` + sharedSections(lang),
     }));
   }
@@ -251,8 +274,21 @@ for (const lang of ['en', 'es']) {
   // privacy
   const pv = c.privacy;
   write(file(lang, pv.slug), shell(lang, {
-    slug: pv.slug, altSlug: copy[other(lang)].privacy.slug, title: pv.title + ' | Habitability Law', bar: false,
+    slug: pv.slug, altSlug: copy[other(lang)].privacy.slug, bar: false,
+    title: (lang === 'es' ? 'Política de privacidad' : 'Privacy Policy') + ' | Habitability Law',
+    desc: lang === 'es' ? 'Conozca cómo Gaslamp Law Group utiliza los datos de su consulta, con quién los comparte y cómo solicitar su eliminación.' :
+      'Read how Gaslamp Law Group uses information from tenant case reviews, who receives it and how to request deletion or opt out of texts.',
     body: `<div class="wrap doc"><h1>${pv.title}</h1>${pv.body.map(([h, t]) => `<h2>${h}</h2><p>${fill(t)}</p>`).join('')}</div>`,
   }));
 }
+write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${[...urls].map(url => `  <url><loc>${url}</loc></url>`).join('\n')}
+</urlset>
+`);
+write('robots.txt', `User-agent: *
+Allow: /
+
+Sitemap: ${site.domain}/sitemap.xml
+`);
 console.log('Built to dist/' + (preview ? ' (preview mode)' : ''));
