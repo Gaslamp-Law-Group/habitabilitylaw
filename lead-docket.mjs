@@ -12,7 +12,7 @@ export default {
     const phone=String(d.phone).replace(/\D/g,'').replace(/^1(?=\d{10}$)/,'')
     if(!name || phone.length!==10)throw Error('Review intake email for '+ref+' — invalid contact')
     const [first,...last]=name.split(' ')
-    const language=({es:'Spanish',en:'English'})[d.lang]||clean(d.lang,20)
+    const language=/^(es|spanish)$/i.test(clean(d.lang,20))?'Spanish':'English'
     const notes=[
       'HabitabilityLaw.com | '+language+' form | ZIP '+clean(d.zip,10),
       'Conditions: '+clean(d.issue,350),
@@ -23,8 +23,9 @@ export default {
       'Source: '+(clean(d.source,80)||'HabitabilityLaw.com'),
       'Intake reference: '+ref
     ]
-    if(/^HLTEST/i.test(name))notes.unshift('TEST ONLY — DO NOT CONTACT')
-    const body=new URLSearchParams({First:first,Last:last.join(' '),Phone:phone,Summary:notes.join('\n')})
+    // Keep synthetic checks in intake email only, outside automated client follow-up.
+    if(/^HLTEST/i.test(name)||/\bDO NOT CONTACT\b/i.test(name))return
+    const body=new URLSearchParams({First:first,Last:last.join(' '),Phone:phone,Language:language,Summary:notes.join('\n')})
     const email=clean(d.email,254)
     if(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))body.set('Email',email)
     const target=process.env.HL_LEAD_DOCKET_URL
@@ -37,7 +38,7 @@ export default {
       response=await fetch(url,{method:'POST',redirect:'error',body,signal:AbortSignal.timeout(9000)})
       result=await response.json()
     }catch{throw Error('Lead Docket response unavailable for '+ref+' — check queue and intake email')}
-    if(!response.ok||result?.success!==true||!result.opportunityId)throw Error('Lead Docket did not confirm '+ref+' HTTP '+response.status)
-    console.log('Lead Docket opportunity '+Number(result.opportunityId)+' confirmed for '+ref)
+    if(!response.ok||result?.success!==true||!(result.opportunityId||result.leadId))throw Error('Lead Docket did not confirm '+ref+' HTTP '+response.status)
+    console.log('Lead Docket '+(result.leadId?'lead ':'opportunity ')+Number(result.leadId||result.opportunityId)+' confirmed for '+ref)
   }
 }
