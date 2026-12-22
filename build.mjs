@@ -31,7 +31,7 @@ for (const asset of ['conditions.webp','hl-gold.webp','glg-red.webp']) copyFileS
 if(process.env.NETLIFY==='true' && process.env.CONTEXT==='production'){
   const functions=join(root,'netlify','functions');
   mkdirSync(functions,{recursive:true});
-  copyFileSync(join(root,'meta-submit.mjs'),join(functions,'meta-submit.mjs'));
+  for(const handler of ['meta-submit.mjs','lead-docket.mjs']) copyFileSync(join(root,handler),join(functions,handler));
 }
 const pixel=process.env.HL_META_PIXEL_ID||'';
 const tracker=readFileSync(join(root,'measurement.js'),'utf8').replace('__HL_DATASET__',/^\d{8,22}$/.test(pixel)?pixel:'');
