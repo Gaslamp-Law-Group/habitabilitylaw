@@ -10,7 +10,16 @@ import { site, issues, landers, copy } from './content.mjs';
 const root = dirname(fileURLToPath(import.meta.url));
 const preview = process.argv.includes('--preview');
 const css = readFileSync(join(root, 'src/styles.css'), 'utf8');
-const js = readFileSync(join(root, 'src/quiz.js'), 'utf8');
+const dictionary=Object.fromEntries(['en','es'].map(lang=>{
+  const {issues,duration,notice,residence}=copy[lang].quiz;
+  return [lang,{issues,duration,notice,residence}];
+}));
+const quizSource=readFileSync(join(root,'src/quiz.js'),'utf8');
+const submitStart=quizSource.indexOf("    fetch('/', {");
+const submitEnd=quizSource.indexOf('.then(function (r)',submitStart);
+if(submitStart<0 || submitEnd<0)throw Error('Unexpected quiz submission code');
+const js=readFileSync(join(root,'intake.js'),'utf8')+'\n'+quizSource.slice(0,submitStart)+
+  '    sendIntake(form,'+JSON.stringify(dictionary)+')'+quizSource.slice(submitEnd);
 const out = join(root, 'dist');
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
@@ -52,6 +61,25 @@ function tiles(name, labels, { type = 'radio', keys, scores, checked, cls = '' }
   }).join('') + '</div>';
 }
 
+// One canonical definition for Netlify, regardless of locale or how the quiz is displayed.
+function intakeSchemas(){
+  const fields=[
+    ['name','Full name'],['phone','Call back','tel'],['lang','Form language'],['zip','Rental ZIP'],
+    ['issue','Housing problems'],['duration','How long'],['notice','Landlord notified'],
+    ['residence','Still living there'],['occupants','People in unit'],['email','Email','email'],
+    ['source','Source'],['reference','Reference']
+  ];
+  const attribution=['reference','page','lead_score',...TRACK_FIELDS,'hl_opt','hl_id','hl_ua','hl_fbp','hl_fbc'];
+  return `<form name="case-review" method="POST" data-netlify="true" netlify-honeypot="bot-field" hidden>
+    ${fields.map(([name,label,type])=>`<label>${label}<input name="${name}" type="${type||'text'}"></label>`).join('')}
+    <input name="bot-field">
+  </form>
+  <form name="ad-attribution" method="POST" data-netlify="true" netlify-honeypot="bot-field" hidden>
+    ${attribution.map(name=>`<input name="${name}" type="hidden">`).join('')}
+    <input name="bot-field">
+  </form>`;
+}
+
 function quiz(lang, issueKey, pageName) {
   const q = copy[lang].quiz;
   const keys = Object.keys(q.issues);
@@ -59,7 +87,7 @@ function quiz(lang, issueKey, pageName) {
     `<fieldset class="q-step"${need ? ` data-need="${need}"` : ''}><legend tabindex="-1">${legend}</legend>${hint ? `<p class="q-hint">${hint}</p>` : ''}${body}</fieldset>`;
   const i18n = { count: q.count, pick: q.pick, errName: q.errName, errPhone: q.errPhone, errZip: q.errZip, errSend: fill(q.errSend), doneTitle: q.doneTitle };
   return `
-<form class="quiz" id="quiz" name="case-review" method="POST" data-netlify="true" netlify-honeypot="bot-field" data-start="${issueKey ? 1 : 0}"${preview ? ' data-preview="1"' : ''} novalidate>
+<form class="quiz" id="quiz" method="POST" action="/" data-start="${issueKey ? 1 : 0}"${preview ? ' data-preview="1"' : ''} novalidate>
   <input type="hidden" name="form-name" value="case-review">
   <input type="hidden" name="lang" value="${lang}">
   <input type="hidden" name="page" value="${pageName}">
@@ -187,6 +215,7 @@ ${gtmBody}
   </div>
 </div></header>
 <main>${body}</main>
+${!slug && lang==="en"?intakeSchemas():""}
 <footer><div class="wrap">
   <div class="footer-brand">${logo('white')}</div>
   ${nav?.footer || ''}
