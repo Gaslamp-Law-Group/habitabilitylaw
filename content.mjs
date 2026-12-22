@@ -31,7 +31,7 @@ export const landers = [
 export const copy = {
   en: {
     htmlLang: 'en',
-    brandSub: 'A practice of Gaslamp Law Group, PC',
+    brandSub: 'Powered by Gaslamp Law Group, PC',
     otherLang: 'Español',
     callLabel: 'Call now',
     home: {
@@ -227,7 +227,7 @@ export const copy = {
 
   es: {
     htmlLang: 'es',
-    brandSub: 'Una división de Gaslamp Law Group, PC',
+    brandSub: 'Con el respaldo de Gaslamp Law Group, PC',
     otherLang: 'English',
     callLabel: 'Llame ahora',
     home: {
