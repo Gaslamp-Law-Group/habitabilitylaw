@@ -19,7 +19,7 @@ for (const logo of ['logo-on-blue.svg', 'logo-on-white.svg']) {
 }
 
 for (const asset of ['conditions.webp','hl-gold.webp','glg-red.webp']) copyFileSync(join(root,asset), join(out,asset));
-if(process.env.NETLIFY==='true'){
+if(process.env.NETLIFY==='true' && process.env.CONTEXT==='production'){
   const functions=join(root,'netlify','functions');
   mkdirSync(functions,{recursive:true});
   copyFileSync(join(root,'meta-submit.mjs'),join(functions,'meta-submit.mjs'));
