@@ -20,7 +20,7 @@ function intakePackets(data, dictionary, ref) {
     name:get('name'), phone, lang:lang==='es'?'Spanish':'English', zip:get('zip'),
     issue:issues.join(' / '), duration:answers('duration'), notice:answers('notice'),
     residence:answers('residence'), occupants:get('occupants'), email:get('email'),
-    source:channel, reference:ref
+    sms_consent:get('sms_consent')==='yes'?'Yes':'No', source:channel, reference:ref
   })
   const ad = new URLSearchParams({'form-name':'ad-attribution','bot-field':get('bot-field'),reference:ref,page:get('page'),lead_score:get('lead_score')})
   for(const field of ['utm_source','utm_medium','utm_campaign','utm_term','utm_content','gclid','gbraid','wbraid','msclkid','fbclid']) {

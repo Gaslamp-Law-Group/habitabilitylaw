@@ -20,12 +20,13 @@ export default {
       'Landlord notified: '+clean(d.notice),
       'Still living there: '+clean(d.residence),
       'People in unit: '+clean(d.occupants,12),
+      'SMS consent: '+(d.sms_consent==='Yes'?'Yes':'No — do not text'),
       'Source: '+(clean(d.source,80)||'HabitabilityLaw.com'),
       'Intake reference: '+ref
     ]
     // Keep synthetic checks in intake email only, outside automated client follow-up.
     if(/^HLTEST/i.test(name)||/\bDO NOT CONTACT\b/i.test(name))return
-    const body=new URLSearchParams({First:first,Last:last.join(' '),Phone:phone,Language:language,Summary:notes.join('\n')})
+    const body=new URLSearchParams({First:first,Last:last.join(' '),Phone:phone,Language:language,AllowTexting:d.sms_consent==='Yes'?'Yes':'No',Summary:notes.join('\n')})
     const email=clean(d.email,254)
     if(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))body.set('Email',email)
     const target=process.env.HL_LEAD_DOCKET_URL
