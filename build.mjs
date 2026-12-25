@@ -9,6 +9,7 @@ import { site, issues, landers, copy } from './content.mjs';
 
 const root = dirname(fileURLToPath(import.meta.url));
 const preview = process.argv.includes('--preview');
+const identity = readFileSync(join(root,'identity.css'),'utf8');
 const css = readFileSync(join(root, 'src/styles.css'), 'utf8');
 const dictionary=Object.fromEntries(['en','es'].map(lang=>{
   const {issues,duration,notice,residence}=copy[lang].quiz;
@@ -27,7 +28,7 @@ for (const logo of ['logo-on-blue.svg', 'logo-on-white.svg']) {
   copyFileSync(join(root, 'src', logo), join(out, logo));
 }
 
-for (const asset of ['conditions.webp','hl-gold.webp','glg-red.webp']) copyFileSync(join(root,asset), join(out,asset));
+for (const asset of ['courtyard.webp','conditions.webp','hl-gold.webp','glg-red.webp']) copyFileSync(join(root,asset), join(out,asset));
 if(process.env.NETLIFY==='true' && process.env.CONTEXT==='production'){
   const functions=join(root,'netlify','functions');
   mkdirSync(functions,{recursive:true});
@@ -203,7 +204,7 @@ ${desc ? `<meta name="description" content="${desc}">` : ''}
 <!-- TRACKING: set site.gtmId in content.mjs to load Google Tag Manager. The page pushes quiz_start, quiz_step, lead_submit and phone_click to dataLayer. -->
 <script>window.dataLayer=window.dataLayer||[];window.dataLayer.push({page_lang:'${lang}',page_name:'${slug || 'home'}'});</script>
 ${gtmHead}
-<style>${css}${resourceCSS}${nav ? navStyles : ''}</style>
+<style>${css}${resourceCSS}${nav ? navStyles : ''}${lander?'':identity}</style>
 </head>
 <body>
 ${gtmBody}
@@ -218,7 +219,7 @@ ${gtmBody}
 <main>${body}</main>
 ${!slug && lang==="en"?intakeSchemas():""}
 <footer><div class="wrap">
-  <div class="footer-brand">${logo('white')}</div>
+  <div class="footer-brand">${logo(lander?'white':'blue')}</div>
   ${nav?.footer || ''}
   <p class="firm">${f.ad} ${fill(f.who)}</p>
   <p>${f.fee}</p>
@@ -242,29 +243,78 @@ menu?.addEventListener('focusout', event => {
 });
 </script>` : ''}
 <script>${js}</script>
-</body>
+${bar && !lander ? `<script id="mobile-bar">
+(() => {
+  const form = document.querySelector('#quiz');
+  const bar = document.querySelector('.bar');
+  if (form && bar && 'IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => {
+      bar.classList.toggle('form-visible',entry.isIntersecting);
+    }, {rootMargin:'0px 0px -76px 0px'}).observe(form);
+  }
+})();
+</script>` : ''}</body>
 </html>`;
+}
+
+function conditionIcon(key) {
+  const paths={
+    mold:'M12 8a4 4 0 1 0 .01 0M12 2v6m0 8v6M2 12h6m8 0h6M5 5l4 4m6 6 4 4M5 19l4-4m6-6 4-4M11 2h2M2 11v2m9 9h2m9-11v2',
+    roaches:'M9 6 5 2m10 4 4-4M8 10c0-7 8-7 8 0M7 10h10v6a5 5 0 0 1-10 0zM12 10v11M7 12 3 9m14 3 4-3M7 15H2m15 0h5M8 19l-4 3m12-3 4 3',
+    bedbugs:'M3 19V5m18 14v-7a2 2 0 0 0-2-2h-8v5M3 15h18M7 9a2 2 0 1 0 .01 0',
+    rats:'M4 17Q7 5 15 10c6 4 4 10 0 10H5q-4 0-1-3M9 12C6 7 14 4 14 10m5 6C25 7 17 9 21 4M7 16h.2',
+    heat:'M10 14V5a2 2 0 0 1 4 0v9a4 4 0 1 1-4 0M12 11v7m5-12h3m-3 4h2',
+    sewage:'M12 2S4.5 11 4.5 14.5a7.5 7.5 0 0 0 15 0C19.5 11 12 2 12 2ZM8 15q0 2 3 3',
+    retaliation:'M12 2 3 6v5q0 6 9 11 9-5 9-11V6zM8 12l3 3 5-6',
+    code:'M5 3h14v18H5zM9 8h6m-6 4h6m-6 4h3'
+  };
+  return `<svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="${paths[key]}"/></svg>`;
+}
+
+function firmSections(lang){
+  const es=lang==='es', t=(en,sp)=>es?sp:en;
+  return `<section class="sec results"><div class="wrap">
+    <h2>${t('Case results','Resultados de casos')}</h2>
+    <div class="amounts">
+      <p><b>$1,250,000</b>${t('Toxic mold · Multiple tenants','Moho tóxico · Varios inquilinos')}</p>
+      <p><b>$725,000</b>${t('Rat infestation','Infestación de ratas')}</p>
+      <p><b>$500,000</b>${t('Cockroach bites','Picaduras de cucarachas')}</p>
+    </div>
+    <small>${t('Prior results do not guarantee a similar outcome.','Los resultados anteriores no garantizan un resultado similar.')}</small>
+    <a href="${t('/case-results','/es/resultados')}">${t('View all case results','Ver todos los resultados')} →</a>
+  </div></section>
+  <section class="profile"><div class="wrap">
+    <img src="/jonathan-rashtian.webp" alt="Jonathan M. Rashtian" loading="lazy" width="640" height="907">
+    <article><p class="eyebrow">${t('Meet your tenant rights attorney','Conozca al abogado')}</p>
+    <h2>Jonathan M. Rashtian, Esq.</h2>
+    <p>${t('Founder &amp; Managing Attorney','Fundador y abogado director')}<br>Gaslamp Law Group, PC</p>
+    <p>${t('Tell us what happened in your home and how your landlord responded. Jonathan and his team can review your photos, repair requests and inspection reports with you.','Cuéntenos qué pasó en su vivienda y cómo respondió su arrendador. Jonathan y su equipo pueden revisar con usted sus fotos, solicitudes de reparación e informes de inspección.')}</p>
+    <a href="${t('/attorney/jonathan-rashtian','/es/abogado/jonathan-rashtian')}">${t('More about Jonathan','Más sobre Jonathan')} →</a></article>
+  </div></section>`;
 }
 
 function sharedSections(lang, compact=false) {
   const c = copy[lang];
   const blocks=`
-<section class="sec sec-white"><div class="wrap split">
-  <div><h2>${c.recoverTitle}</h2><p class="lede">${c.recoverLede}</p></div>
-  <ul class="plain">${c.recover.map(([a, b]) => `<li><b>${a}</b>${b}</li>`).join('')}</ul>
-</div></section>
 <section class="sec"><div class="wrap">
   <h2>${c.stepsTitle}</h2>
   <ol class="steps">${c.steps.map(([a, b]) => `<li><div><h3>${a}</h3><p>${b}</p></div></li>`).join('')}</ol>
+</div></section>
+<section class="stories"><div class="wrap"><h2>Gaslamp Law Group, PC</h2>
+<a href="https://johnnyinjury.com/testimonials/">${lang==='es'?'Opiniones de clientes de lesiones personales (en inglés)':'Read reviews from our personal injury clients'} ↗</a></div></section>
+<section class="sec faq"><div class="wrap split">
+  <h2>${c.faqTitle}</h2>
+  <div>${c.faq.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('')}</div>
+</div></section>
+<section class="sec sec-white"><div class="wrap split">
+  <div><h2>${c.recoverTitle}</h2><p class="lede">${c.recoverLede}</p></div>
+  <ul class="plain">${c.recover.map(([a, b]) => `<li><b>${a}</b>${b}</li>`).join('')}</ul>
 </div></section>
 <section class="sec sec-white"><div class="wrap split">
   <div><h2>${c.recordTitle}</h2><p class="lede">${c.recordLede}</p></div>
   <ul class="plain">${c.record.map(([a, b]) => `<li><b>${a}</b>${b}</li>`).join('')}</ul>
 </div></section>
-<section class="sec faq"><div class="wrap split">
-  <h2>${c.faqTitle}</h2>
-  <div>${c.faq.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('')}</div>
-</div></section>
+${resource[lang].library}
 <section class="close"><div class="wrap">
   <h2>${c.closeTitle}</h2>
   <div class="row"><a class="btn dark" href="#quiz">${c.cta}</a><span class="tel">${c.orCall} <a href="tel:${site.phoneTel}" data-loc="close">${site.phoneDisplay}</a></span></div>
@@ -280,7 +330,7 @@ function hero(lang, h1, sub, issueKey, pageName, kicker) {
     ${kicker ? `<p class="kicker">${kicker}</p>` : ''}
     <h1>${h1}</h1>
     <p class="hero-sub">${sub}</p>
-    <ul class="proof">${c.proof.map((p) => `<li>${p}</li>`).join('')}</ul>
+    <ul class="proof">${(pageName==='home'?(lang==='es'?['Consulta gratuita','Solo cobramos si ganamos','Hablamos español']:['Free consultation','No fee unless we win','Hablamos español']):c.proof).map((p) => `<li>${p}</li>`).join('')}</ul>
   </div>
   ${quiz(lang, issueKey, pageName)}
 </div></section>`;
@@ -295,14 +345,18 @@ function write(path, html) {
 for (const lang of ['en', 'es']) {
   const c = copy[lang];
 
+  const t=(en,sp)=>lang==='es'?sp:en;
   // homepage
   write(file(lang, ''), shell(lang, {
     slug: '', altSlug: '', title: c.home.title, desc: c.home.desc,
-    body: hero(lang, c.home.h1, c.home.sub, null, 'home') + `
+    body: hero(lang, t('Landlord ignoring your repairs?', '¿Su casero ignora sus pedidos de reparación?'),
+      t('You may be entitled to compensation for unsafe living conditions.', 'Podría recibir una compensación por las condiciones inseguras de su vivienda.'),
+      null, 'home', t('California tenant lawyers','Abogados de inquilinos en California')) + `
 <section class="sec"><div class="wrap">
-  <h2>${c.issuesTitle}</h2>
-  <ul class="issues" style="margin-top:1.75rem">${issues.map((it) => `<li><a href="${rel(lang, lang, it.slug[lang])}"><strong>${c.issueNames[it.key][0]}</strong><span>${c.issueNames[it.key][1]}</span></a></li>`).join('')}</ul>
-</div></section>` + resource[lang].library + sharedSections(lang),
+  <h2>${t('What’s happening in your home?', '¿Qué pasa en su vivienda?')}</h2>
+  <ul class="issues" style="margin-top:1.75rem">${issues.map((it) => `<li><a href="${rel(lang, lang, it.slug[lang])}">${conditionIcon(it.key)}<strong>${c.issueNames[it.key][0]}</strong><span>${c.issueNames[it.key][1]}</span></a></li>`).join('')}
+    <li><a href="${rel(lang,lang,landers.find(x=>x.key==='citation').slug[lang])}">${conditionIcon('code')}<strong>${t('Code violations','Infracciones del código')}</strong><span>${t('An inspector flagged unsafe conditions.','Un inspector detectó peligros.')}</span></a></li></ul>
+</div></section>` + firmSections(lang) + sharedSections(lang),
   }));
 
   for (const entry of resource[lang].pages) {
@@ -353,3 +407,4 @@ Allow: /
 Sitemap: ${site.domain}/sitemap.xml
 `);
 console.log('Built to dist/' + (preview ? ' (preview mode)' : ''));
+
