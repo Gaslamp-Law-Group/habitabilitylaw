@@ -28,17 +28,22 @@ export function resources(lang) {
  const list=keys=>'<div class="refs">'+keys.map(k=>link(k)).join('')+'</div>'
  const faq=rows=>'<div class="faq">'+h(c.faqTitle)+rows.map(([q,r])=>'<details><summary>'+q+'</summary><p>'+r+'</p></details>').join('')+'</div>'
  const section=html=>'<section class="sec sec-white"><div class="wrap read">'+html+'</div></section>'
- function page(key,title,lead,html,rows=[],area='California',heading=title){
+ function page(key,title,lead,html,rows=[],area='California',heading=title,desc=lead){
    const portrait=key==='bio'?'<img src="/jonathan-rashtian.webp" alt="Jonathan M. Rashtian" width="640" height="907" style="height:auto">':''
    const body=`<section class="cover"><div class="wrap"><div><h1>${heading}</h1><p>${lead}</p><a class="btn dark" href="#quiz">${c.cta}</a></div>${portrait}</div></section>`+
      section(html+(rows.length?faq(rows):'')+h(t('Related resources','Recursos relacionados'))+list(['guide','tenant','citation','bio','results','about'].filter(x=>x!==key)))
-   pages.push({slug:slug(key),altSlug:paths[key][+!es],title,desc:lead,body,area,person:key==='bio',parent:slug(key).includes('los-angeles/')?link('los-angeles'):null})
+   pages.push({slug:slug(key),altSlug:paths[key][+!es],title,desc,body,area,person:key==='bio',parent:slug(key).includes('los-angeles/')?true:null})
  }
  const all=issues.map(i=>i.key)
  const ctx={t,h,p,law,link,ext,add,labels,page,all,list,extra,faq,section}
  const cities=places(ctx)
  guides(ctx)
- const library=h(t('California tenant resources','Recursos para inquilinos de California'))+list(['guide','sueroaches','suerats','suemold','citation','tenant'])+h(t('Find your city','Busque su ciudad'))+list(cities)
+ const library=h(t('California tenant resources','Recursos para inquilinos de California'))+list(['guide','sueroaches','suerats','suemold','citation','tenant'])+
+  h(t('Los Angeles habitability lawyers','Abogados de habitabilidad en Los Ángeles'))+
+  p(t('If you rent in the City of Los Angeles and live with mold, pests, no heat or other habitability violations, start with our ','Si renta en la ciudad de Los Ángeles y vive con moho, plagas, falta de calefacción u otras violaciones de habitabilidad, empiece con nuestra ')+
+    link('los-angeles',t('Los Angeles tenant habitability lawyer page','página de abogados de habitabilidad para inquilinos en Los Ángeles'))+
+    t('. Gaslamp Law Group, PC offers a free case review. You pay no attorney fee unless we win.','. Gaslamp Law Group, PC ofrece una revisión gratuita. Usted no paga honorarios si no ganamos.'))+
+  h(t('Find your city','Busque su ciudad'))+list(cities)
  const more=k=>section(extra[k]+h(t('Explore tenant rights','Derechos de los inquilinos'))+list([...all,'citation','tenant','guide','los-angeles','bio','results'].filter(i=>i!==k)))
  return {pages,more,library:'<section class="sec sec-white"><div class="wrap directory">'+library+'</div></section>',links:['guide','about','bio','results'].map(k=>link(k)).join('')}
 }
