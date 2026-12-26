@@ -61,8 +61,8 @@ export const LAST_GUIDES = [
       'Pintar encima del moho no es una reparación legal en California cuando la fuente de humedad sigue ahí. El Código de Salud y Seguridad § 17920.3 enumera el moho visible, salvo el moho menor en superficies que normalmente acumulan humedad durante su uso previsto, como condición deficiente cuando pone en peligro a los ocupantes. El Código Civil § 1941.7 vincula el deber de reparar moho al aviso, y la guía de salud pública de California dice que hay que quitar el moho y arreglar la humedad antes de pintar.'
     ],
     empathy: [
-      'A fresh coat of paint can feel like gaslighting. The wall looks clean for a week, then the stain returns after rain, and someone says you are imagining it. You are not required to accept paint as proof that the leak was fixed.',
-      'Una capa de pintura puede sentirse como manipulación. La pared se ve limpia una semana, luego la mancha vuelve después de la lluvia, y alguien dice que usted lo imagina. No está obligado a aceptar la pintura como prueba de que se arregló la fuga.'
+      'A fresh coat of paint can feel like being brushed off. The wall looks clean for a week, then the stain returns after rain, and someone says you are imagining it. You are not required to accept paint as proof that the leak was fixed.',
+      'Una capa de pintura puede sentirse como un despacho. La pared se ve limpia una semana, luego la mancha vuelve después de la lluvia, y alguien dice que usted lo imagina. No está obligado a aceptar la pintura como prueba de que se arregló la fuga.'
     ],
     sections: [
       ['What California public health guidance says', 'Qué dice la guía de salud pública de California',

@@ -55,7 +55,7 @@ const STAGES = [
     links: ['mold', 'roaches', 'rats', 'pests', 'moldtest']
   },
   {
-    title: ['Speaking up — and getting ignored, brushed off, or gaslit', 'Hablar, y ser ignorado, despachado o manipulado'],
+    title: ['Speaking up — and getting ignored, brushed off, or blamed', 'Hablar, y ser ignorado, despachado o culpado'],
     body: [
       'Polite texts and repair requests meet silence, a coat of paint over black mold, a half-hearted spray, or blame: “keep your kitchen cleaner.” The tenant starts to doubt their own eyes. Documentation matters most at this stage, because memory fades and messages get deleted.',
       'Los mensajes corteses y las solicitudes de reparación encuentran silencio, una capa de pintura sobre moho negro, una fumigación a medias o culpa: “limpie mejor la cocina.” El inquilino empieza a dudar de sus propios ojos. La documentación importa más en esta etapa, porque la memoria se borra y los mensajes se eliminan.'
