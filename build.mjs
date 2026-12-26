@@ -45,6 +45,7 @@ const rel = (_, lang, slug) => '/' + (lang==='es'?'es/':'') + slug;
 const resource = {en:resources('en'), es:resources('es')};
 copyFileSync(join(root,'jonathan-rashtian.webp'),join(out,'jonathan-rashtian.webp'));
 const resourceCSS=readFileSync(join(root,'resources.css'),'utf8');
+const guideCSS=readFileSync(join(root,'tenant-guides.css'),'utf8');
 const canonical = (lang, slug) => site.domain + '/' + (lang === 'es' ? 'es/' : '') + (slug || '');
 
 // Hidden lead fields filled from the landing URL: UTMs plus Google (gclid, gbraid, wbraid), Microsoft and Meta click IDs.
@@ -153,7 +154,7 @@ function navigation(lang, slug) {
 }
 
 const urls = new Set();
-function shell(lang, { slug, title, desc, body, altSlug, bar = true, lander = false, area='California', person=false, parent=null }) {
+function shell(lang, { slug, title, desc, body, altSlug, bar = true, lander = false, area='California', person=false, parent=null, article=false, hub=null, heading=null }) {
   const url = canonical(lang, slug);
   const alternate = canonical(other(lang), altSlug);
   urls.add(url);
@@ -177,8 +178,12 @@ function shell(lang, { slug, title, desc, body, altSlug, bar = true, lander = fa
   if(slug){
     const crumbs=[[lang==='es'?'Inicio':'Home',canonical(lang,'')]];
     if(parent) crumbs.push(['Los Angeles',canonical(lang,'los-angeles')]);
-    crumbs.push([plain(title),url]);
+    if(hub) crumbs.push([lang==='es'?'Guías para inquilinos':'Tenant guides', canonical(lang, lang==='es'?'guias-para-inquilinos':'tenant-guides')]);
+    crumbs.push([plain(heading||title),url]);
     graph.push({'@type':'BreadcrumbList',itemListElement:crumbs.map(([name,item],i)=>({'@type':'ListItem',position:i+1,name,item}))});
+  }
+  if(article){
+    graph.push({'@type':'Article',headline:plain(heading||title),description:desc,inLanguage:lang,mainEntityOfPage:{'@id':url+'#page'},author:{'@type':'Person',name:'Jonathan Matthew Rashtian'},publisher:{'@id':firm},datePublished:'2026-12-26',dateModified:'2026-12-26'});
   }
   const questions=[...body.matchAll(/<details><summary>(.*?)<[/]summary><p>(.*?)<[/]p><[/]details>/g)].map(([,q,r])=>({'@type':'Question',name:plain(q),acceptedAnswer:{'@type':'Answer',text:plain(r)}}));
   if(questions.length)graph.push({'@type':'FAQPage',mainEntity:questions});
@@ -203,7 +208,7 @@ ${desc ? `<meta name="description" content="${desc}">` : ''}
 <!-- TRACKING: set site.gtmId in content.mjs to load Google Tag Manager. The page pushes quiz_start, quiz_step, lead_submit and phone_click to dataLayer. -->
 <script>window.dataLayer=window.dataLayer||[];window.dataLayer.push({page_lang:'${lang}',page_name:'${slug || 'home'}'});</script>
 ${gtmHead}
-<style>${css}${resourceCSS}${nav ? navStyles : ''}</style>
+<style>${css}${resourceCSS}${guideCSS}${nav ? navStyles : ''}</style>
 </head>
 <body>
 ${gtmBody}

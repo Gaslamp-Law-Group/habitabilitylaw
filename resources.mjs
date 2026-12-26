@@ -2,6 +2,7 @@ import {site,issues,landers,copy} from './content.mjs'
 import {sources} from './sources.mjs'
 import {places} from './places.mjs'
 import {guides} from './guides.mjs'
+import {attachTenantGuides} from './tenant-guides.mjs'
 
 export function resources(lang) {
  const es=lang==='es', t=(a,b)=>es?b:a, c=copy[lang]
@@ -40,6 +41,7 @@ export function resources(lang) {
  guides(ctx)
  const library=h(t('California tenant resources','Recursos para inquilinos de California'))+list(['guide','sueroaches','suerats','suemold','citation','tenant'])+h(t('Find your city','Busque su ciudad'))+list(cities)
  const more=k=>section(extra[k]+h(t('Explore tenant rights','Derechos de los inquilinos'))+list([...all,'citation','tenant','guide','los-angeles','bio','results'].filter(i=>i!==k)))
- return {pages,more,library:'<section class="sec sec-white"><div class="wrap directory">'+library+'</div></section>',links:['guide','about','bio','results'].map(k=>link(k)).join('')}
+ const attached=attachTenantGuides({lang,t,h,p,law,link,add,pages,faq,section,c}, library, more)
+ return {pages,more:attached.more,library:'<section class="sec sec-white"><div class="wrap directory">'+attached.library+'</div></section>',links:['tenantguides','journey','guide','about','bio','results'].map(k=>link(k)).join('')}
 }
 
