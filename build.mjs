@@ -185,7 +185,7 @@ function shell(lang, { slug, title, desc, body, altSlug, bar = true, lander = fa
   if(article){
     graph.push({'@type':'Article',headline:plain(heading||title),description:desc,inLanguage:lang,mainEntityOfPage:{'@id':url+'#page'},author:{'@type':'Person',name:'Jonathan Matthew Rashtian'},publisher:{'@id':firm},datePublished:'2026-12-26',dateModified:'2026-12-26'});
   }
-  const questions=[...body.matchAll(/<details><summary>(.*?)<[/]summary><p>(.*?)<[/]p><[/]details>/g)].map(([,q,r])=>({'@type':'Question',name:plain(q),acceptedAnswer:{'@type':'Answer',text:plain(r)}}));
+  const questions=[...body.matchAll(/<details><summary>([\s\S]*?)<\/summary><p>([\s\S]*?)<\/p><\/details>/g)].map(([,q,r])=>({'@type':'Question',name:plain(q),acceptedAnswer:{'@type':'Answer',text:plain(r)}}));
   if(questions.length)graph.push({'@type':'FAQPage',mainEntity:questions});
   const f = c.footer;
   const nav = navigation(lang, slug);
@@ -307,6 +307,15 @@ for (const lang of ['en', 'es']) {
 <section class="sec"><div class="wrap">
   <h2>${c.issuesTitle}</h2>
   <ul class="issues" style="margin-top:1.75rem">${issues.map((it) => `<li><a href="${rel(lang, lang, it.slug[lang])}"><strong>${c.issueNames[it.key][0]}</strong><span>${c.issueNames[it.key][1]}</span></a></li>`).join('')}</ul>
+</div></section>
+<section class="sec sec-white"><div class="wrap">
+  <h2>${lang==='es'?'Inquilinos en Los Ángeles':'Los Angeles tenants'}</h2>
+  <p class="lede">${lang==='es'
+    ? 'Si vive con moho, cucarachas, ratas o falta de calefacción en Los Ángeles, hable con '
+    : 'If you live with mold, roaches, rats or no heat in Los Angeles, talk with '}
+    <a href="${rel(lang, lang, 'los-angeles')}">${lang==='es'?'abogados de habitabilidad en Los Ángeles':'Los Angeles habitability lawyers'}</a>${lang==='es'
+    ? '. Gaslamp Law Group, PC revisa el caso gratis. No hay honorarios si no ganamos.'
+    : '. Gaslamp Law Group, PC offers a free case review. There is no attorney fee unless we win.'}</p>
 </div></section>` + resource[lang].library + sharedSections(lang),
   }));
 

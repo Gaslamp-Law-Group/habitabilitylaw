@@ -159,7 +159,7 @@ export const copy = {
         h1: "Mold keeps coming back in your apartment?",
         sub: 'Black spots on the walls, a smell that won’t leave, a leak nobody fixes. In California that is your landlord’s problem. Answer a few questions to see if you have a case.',
         signs: ['You told the landlord or manager and the mold is still there', 'They painted over it or handed you a bottle of bleach', 'Someone in your home got sick'],
-        guide: ["Tracing recurring mold","Pair a wide photo showing the room with a close-up of the affected area. If the stain returned after painting, compare dates with the maintenance visit and note whether the leak was repaired."],
+        guide: ["Tracing recurring mold","Pair a wide photo showing the room with a close-up of the affected area. If the stain returned after painting, compare dates with the maintenance visit and note whether the leak was repaired.","California Civil Code § 1941.1 and Health & Safety Code § 17920.3 treat serious moisture and visible mold as habitability problems. A landlord who knew or should have known about the leak and left it unrepaired may owe damages. This page is about the mold condition and your rights. If you want the lawsuit question answered directly, use the dedicated guide linked below.","Los Angeles tenants can also review LAHD complaint inspections and local filing notes on the Los Angeles habitability page. Keep the city case number with your photos."],
         law: 'California lists visible mold as a substandard housing condition (Health & Safety Code § 17920.3). Painting over it is not a repair.',
       },
       roaches: {
@@ -169,7 +169,7 @@ export const copy = {
         h1: "Roaches in your rental after pest treatment?",
         sub: 'You clean. They keep coming. An infested building is the owner’s job to fix, and California law says so.',
         signs: ['You reported it and they keep coming back', 'Your neighbors have them too', 'Pest control came once, or never'],
-        guide: ["Tracking pest control visits","Note which rooms had roaches before each treatment and when you next saw them. Keep preparation instructions and any notices about treatment in adjacent units or common areas."],
+        guide: ["Tracking pest control visits","Note which rooms had roaches before each treatment and when you next saw them. Keep preparation instructions and any notices about treatment in adjacent units or common areas.","Civil Code § 1941.1 requires a rental to be kept free of vermin in areas the landlord controls. Recurring cockroaches after a single spray are a repair problem, not a housekeeping failure. This page covers the infestation, tenant rights and hiring a habitability lawyer. For a direct answer on suing, use the dedicated can-I-sue guide linked below.","If the apartment is in the City of Los Angeles, LAHD can inspect a current infestation. The Los Angeles habitability page explains that complaint process separately from this statewide roach guide."],
         law: 'Civil Code § 1941.1 requires a rental to be kept free of vermin. One spray that fixes nothing doesn’t count.',
       },
       bedbugs: {
@@ -189,7 +189,7 @@ export const copy = {
         h1: "Rats or mice in your apartment?",
         sub: 'Droppings in the kitchen, chewed food, scratching in the walls. You pay rent for a home, not this.',
         signs: ['You see droppings, chewed food or the animals themselves', 'The holes they come through were never sealed', 'You reported it and nothing changed'],
-        guide: ["Tracking entry points","Record where you saw signs of rodents and when you reported them. A work order for traps and a separate request to seal an opening describe different parts of the problem. Keep both."],
+        guide: ["Tracking entry points","Record where you saw signs of rodents and when you reported them. A work order for traps and a separate request to seal an opening describe different parts of the problem. Keep both.","This page covers the rodent condition, tenant rights and hiring a habitability lawyer. If your question is whether you can sue, use the dedicated can-I-sue guide linked below so the two pages stay distinct. Los Angeles tenants can also start with the Los Angeles habitability page for LAHD inspection notes."],
         law: 'Civil Code § 1941.1 requires a rental to be kept free of rodents and vermin.',
       },
       heat: {
@@ -355,7 +355,7 @@ export const copy = {
         h1: "¿Vuelve el moho en su apartamento?",
         sub: 'Manchas negras en las paredes, un olor que no se va, una fuga que nadie arregla. En California eso es problema de su casero. Conteste unas preguntas para saber si tiene un caso.',
         signs: ['Le avisó al casero o al mánager y el moho sigue ahí', 'Lo pintaron encima o le dieron una botella de cloro', 'Alguien en su casa se enfermó'],
-        guide: ["Cómo registrar el regreso del moho","Combine una foto de la habitación con otra de cerca. Si la mancha regresó después de pintar, compare las fechas con la visita de mantenimiento y anote si se reparó la fuga."],
+        guide: ["Cómo registrar el regreso del moho","Combine una foto de la habitación con otra de cerca. Si la mancha regresó después de pintar, compare las fechas con la visita de mantenimiento y anote si se reparó la fuga.","El Código Civil § 1941.1 y el Código de Salud y Seguridad § 17920.3 tratan la humedad grave y el moho visible como problemas de habitabilidad. Un casero que supo o debió saber de la fuga y no la reparó puede deber daños. Esta página trata la condición de moho y sus derechos. Si quiere la respuesta directa sobre demandar, use la guía específica enlazada abajo.","Los inquilinos de Los Ángeles también pueden revisar las inspecciones de LAHD y las notas locales en la página de habitabilidad de Los Ángeles. Guarde el número de caso municipal con sus fotos."],
         law: 'California considera el moho visible una condición de vivienda deficiente (Código de Salud y Seguridad § 17920.3). Pintarlo encima no es una reparación.',
       },
       roaches: {
@@ -365,7 +365,7 @@ export const copy = {
         h1: "¿Regresan las cucarachas después de fumigar?",
         sub: 'Usted limpia. Siguen saliendo. Un edificio infestado le toca arreglarlo al dueño, y la ley de California lo dice.',
         signs: ['Lo reportó y siguen regresando', 'Sus vecinos también tienen', 'El fumigador vino una vez, o nunca'],
-        guide: ["Cómo registrar los tratamientos","Anote dónde había cucarachas antes de cada tratamiento y cuándo volvió a verlas. Guarde las instrucciones de preparación y los avisos de fumigación de áreas comunes o apartamentos vecinos."],
+        guide: ["Cómo registrar los tratamientos","Anote dónde había cucarachas antes de cada tratamiento y cuándo volvió a verlas. Guarde las instrucciones de preparación y los avisos de fumigación de áreas comunes o apartamentos vecinos.","El Código Civil § 1941.1 exige que la vivienda se mantenga libre de plagas en áreas bajo control del casero. Las cucarachas que regresan después de una sola fumigación son un problema de reparación, no una falla de limpieza. Esta página cubre la plaga, los derechos y cómo contratar a un abogado de habitabilidad. Para la respuesta directa sobre demandar, use la guía específica enlazada abajo.","Si el apartamento está en la ciudad de Los Ángeles, LAHD puede inspeccionar una plaga actual. La página de habitabilidad de Los Ángeles explica ese proceso aparte de esta guía estatal sobre cucarachas."],
         law: 'El Código Civil § 1941.1 exige que la vivienda se mantenga libre de plagas. Una fumigada que no arregla nada no cuenta.',
       },
       bedbugs: {
@@ -385,7 +385,7 @@ export const copy = {
         h1: "¿Hay ratas o ratones en su apartamento?",
         sub: 'Excremento en la cocina, comida mordida, ruidos en las paredes. Usted paga renta por un hogar, no por esto.',
         signs: ['Ve excremento, comida mordida o a los animales', 'Nunca taparon los hoyos por donde entran', 'Lo reportó y nada cambió'],
-        guide: ["Posibles entradas de roedores","Anote dónde vio señales de roedores y cuándo las reportó. Una orden para colocar trampas y una solicitud para sellar una abertura describen aspectos distintos. Guarde ambas."],
+        guide: ["Posibles entradas de roedores","Anote dónde vio señales de roedores y cuándo las reportó. Una orden para colocar trampas y una solicitud para sellar una abertura describen aspectos distintos. Guarde ambas.","Esta página cubre la condición de roedores, los derechos y cómo contratar a un abogado de habitabilidad. Si su pregunta es si puede demandar, use la guía específica enlazada abajo para que las dos páginas queden distintas. Los inquilinos de Los Ángeles también pueden empezar con la página de habitabilidad de Los Ángeles para notas de inspección de LAHD."],
         law: 'El Código Civil § 1941.1 exige que la vivienda se mantenga libre de roedores y plagas.',
       },
       heat: {
