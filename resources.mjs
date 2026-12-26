@@ -2,6 +2,7 @@ import {site,issues,landers,copy} from './content.mjs'
 import {sources} from './sources.mjs'
 import {places} from './places.mjs'
 import {guides} from './guides.mjs'
+import {attachTenantGuides} from './tenant-guides.mjs'
 
 export function resources(lang) {
  const es=lang==='es', t=(a,b)=>es?b:a, c=copy[lang]
@@ -45,6 +46,7 @@ export function resources(lang) {
     t('. Gaslamp Law Group, PC offers a free case review. You pay no attorney fee unless we win.','. Gaslamp Law Group, PC ofrece una revisión gratuita. Usted no paga honorarios si no ganamos.'))+
   h(t('Find your city','Busque su ciudad'))+list(cities)
  const more=k=>section(extra[k]+h(t('Explore tenant rights','Derechos de los inquilinos'))+list([...all,'citation','tenant','guide','los-angeles','bio','results'].filter(i=>i!==k)))
- return {pages,more,library:'<section class="sec sec-white"><div class="wrap directory">'+library+'</div></section>',links:['guide','about','bio','results'].map(k=>link(k)).join('')}
+ const attached=attachTenantGuides({lang,t,h,p,law,link,add,pages,faq,section,c}, library, more)
+ return {pages,more:attached.more,library:'<section class="sec sec-white"><div class="wrap directory">'+attached.library+'</div></section>',links:['tenantguides','journey','guide','about','bio','results'].map(k=>link(k)).join('')}
 }
 
